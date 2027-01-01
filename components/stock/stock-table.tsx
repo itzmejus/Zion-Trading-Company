@@ -48,13 +48,13 @@ export function StockTable({ products }: { products: Product[] }) {
         </div>
       )}
 
-      {/* Mobile: stacked cards */}
-      <div className="space-y-3 sm:hidden">
+      {/* Phone and tablet: cards (two columns on tablets) */}
+      <div className="grid gap-3 md:grid-cols-2 xl:hidden">
         {filtered.map((product) => (
           <div key={product.id} className="space-y-2 rounded-md border p-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold">{product.name}</p>
+              <div className="min-w-0">
+                <p className="break-words font-semibold">{product.name}</p>
                 <p className="text-sm text-muted-foreground">
                   HSN {product.hsn_code || "—"} · {product.unit}
                 </p>
@@ -99,8 +99,8 @@ export function StockTable({ products }: { products: Product[] }) {
 
       {/* Desktop: full table */}
       {filtered.length > 0 && (
-        <div className="hidden rounded-md border sm:block">
-          <Table>
+        <div className="hidden rounded-md border xl:block">
+          <Table className="text-sm 2xl:text-base">
             <TableHeader>
               <TableRow>
                 <TableHead>Item</TableHead>
@@ -118,10 +118,10 @@ export function StockTable({ products }: { products: Product[] }) {
             <TableBody>
               {filtered.map((product) => (
                 <TableRow key={product.id}>
-                  <TableCell className="font-medium">{product.name}</TableCell>
+                  <TableCell className="min-w-40 font-medium break-words whitespace-normal">{product.name}</TableCell>
                   <TableCell>{product.hsn_code || "—"}</TableCell>
                   <TableCell>{product.unit}</TableCell>
-                  <TableCell>{product.supplier_name || "—"}</TableCell>
+                  <TableCell className="min-w-32 break-words whitespace-normal">{product.supplier_name || "—"}</TableCell>
                   <TableCell className="text-right">{formatCurrency(product.landing_cost)}</TableCell>
                   <TableCell className="text-right">{formatCurrency(product.selling_cost)}</TableCell>
                   <TableCell className="text-right">{product.sgst_percent}%</TableCell>

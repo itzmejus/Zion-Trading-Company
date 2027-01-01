@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { toast } from "sonner"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -221,6 +222,7 @@ export function CompanyDetailsForm({ profile }: { profile: CompanyProfile }) {
         </div>
 
         <Button type="submit" size="lg" disabled={isSaving} className="w-full sm:w-auto">
+          {isSaving && <Spinner />}
           {isSaving ? "Saving..." : "Save company details"}
         </Button>
       </form>

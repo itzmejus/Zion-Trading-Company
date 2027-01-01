@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form"
 import { Pencil, Plus } from "lucide-react"
 import { toast } from "sonner"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -124,13 +125,13 @@ export function ProductFormDialog({ product }: { product?: Product }) {
           </>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-[min(48rem,calc(100%-2rem))]">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit product" : "Add product"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 md:grid-cols-3">
               <FormField
                 control={form.control}
                 name="name"
@@ -191,6 +192,7 @@ export function ProductFormDialog({ product }: { product?: Product }) {
             </div>
 
             <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSaving}>
+              {isSaving && <Spinner />}
               {isSaving ? "Saving..." : isEdit ? "Save changes" : "Add product"}
             </Button>
           </form>

@@ -3,6 +3,7 @@
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut } from "lucide-react"
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
 
@@ -26,7 +27,7 @@ export function LogoutButton() {
       onClick={handleLogout}
       disabled={isPending}
     >
-      <LogOut className="size-4" />
+      {isPending ? <Spinner /> : <LogOut className="size-4" />}
       {isPending ? "Signing out..." : "Sign out"}
     </Button>
   )

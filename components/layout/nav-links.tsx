@@ -1,11 +1,17 @@
 "use client"
 
-import Link from "next/link"
+import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { navItems } from "@/components/layout/nav-items"
 
-export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function LinkPendingSpinner() {
+  const { pending } = useLinkStatus()
+  return <Spinner className={cn("ml-auto shrink-0", !pending && "invisible")} />
+}
+
+export function NavLinks({ onNavigate }: { onNavigate?: (href: string) => void }) {
   const pathname = usePathname()
 
   return (
@@ -19,7 +25,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             key={item.href}
             href={item.href}
-            onClick={onNavigate}
+            onClick={() => onNavigate?.(item.href)}
             className={cn(
               "flex items-center gap-3 rounded-md px-3 py-3 text-base font-medium transition-colors",
               isActive
@@ -29,6 +35,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon className="size-5 shrink-0" />
             {item.label}
+            <LinkPendingSpinner />
           </Link>
         )
       })}

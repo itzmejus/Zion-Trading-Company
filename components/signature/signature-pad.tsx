@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import SignatureCanvas from "react-signature-canvas"
 import { toast } from "sonner"
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { saveSignature } from "@/lib/actions/settings"
 
@@ -49,6 +50,7 @@ export function SignaturePad({ onSaved }: { onSaved?: (url: string) => void }) {
           Clear
         </Button>
         <Button type="button" onClick={handleSave} disabled={isSaving}>
+          {isSaving && <Spinner />}
           {isSaving ? "Saving..." : "Save signature"}
         </Button>
       </div>

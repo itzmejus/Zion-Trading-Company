@@ -49,13 +49,13 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
         </div>
       )}
 
-      {/* Mobile: stacked cards */}
-      <div className="space-y-3 sm:hidden">
+      {/* Phone and tablet: cards (two columns on tablets) */}
+      <div className="grid gap-3 md:grid-cols-2 xl:hidden">
         {filtered.map((customer) => (
           <div key={customer.id} className="space-y-2 rounded-md border p-4">
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold">{customer.name}</p>
+              <div className="min-w-0">
+                <p className="break-words font-semibold">{customer.name}</p>
                 {customer.contact_person && (
                   <p className="text-sm text-muted-foreground">Attn: {customer.contact_person}</p>
                 )}
@@ -78,7 +78,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
 
       {/* Desktop: full table */}
       {filtered.length > 0 && (
-        <div className="hidden rounded-md border sm:block">
+        <div className="hidden rounded-md border xl:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -93,8 +93,8 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
             <TableBody>
               {filtered.map((customer) => (
                 <TableRow key={customer.id}>
-                  <TableCell className="font-medium">{customer.name}</TableCell>
-                  <TableCell>{customer.contact_person || "—"}</TableCell>
+                  <TableCell className="min-w-40 font-medium break-words whitespace-normal">{customer.name}</TableCell>
+                  <TableCell className="min-w-32 break-words whitespace-normal">{customer.contact_person || "—"}</TableCell>
                   <TableCell>{customer.gstin || "—"}</TableCell>
                   <TableCell>{customer.state || "—"}</TableCell>
                   <TableCell>{customer.phone || "—"}</TableCell>

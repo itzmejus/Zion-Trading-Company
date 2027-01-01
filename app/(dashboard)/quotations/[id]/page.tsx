@@ -41,7 +41,7 @@ export default async function QuotationDetailPage({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-muted/30 p-4">
+      <div className="overflow-x-auto rounded-lg border bg-muted/30 p-2 xl:p-4">
         <QuotationPrintTemplate quotation={quotation} companyProfile={companyProfile} />
       </div>
     </div>

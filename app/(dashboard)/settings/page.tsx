@@ -27,17 +27,17 @@ export default async function SettingsPage() {
       <Card>
         <CardContent className="pt-6">
           <Tabs defaultValue="company">
-            <TabsList variant="line" className="w-full justify-start gap-1 border-b sm:gap-2">
-              <TabsTrigger value="company" className="gap-1.5 py-2.5">
+            <TabsList variant="line" className="w-full justify-start gap-1 border-b group-data-horizontal/tabs:h-13 sm:gap-2">
+              <TabsTrigger value="company" className="gap-1.5 py-2.5 sm:text-base">
                 <Building2 className="size-4" />
                 <span className="hidden sm:inline">Company &amp; GST</span>
                 <span className="sm:hidden">Company</span>
               </TabsTrigger>
-              <TabsTrigger value="bank" className="gap-1.5 py-2.5">
+              <TabsTrigger value="bank" className="gap-1.5 py-2.5 sm:text-base">
                 <Landmark className="size-4" />
                 Bank
               </TabsTrigger>
-              <TabsTrigger value="seal" className="gap-1.5 py-2.5">
+              <TabsTrigger value="seal" className="gap-1.5 py-2.5 sm:text-base">
                 <PenTool className="size-4" />
                 <span className="hidden sm:inline">Seal &amp; Signature</span>
                 <span className="sm:hidden">Seal</span>

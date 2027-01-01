@@ -36,7 +36,7 @@ export function QuotationLineItemRow({
   return (
     <div className="space-y-3 rounded-md border p-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="w-full space-y-1.5 sm:w-1/2">
+        <div className="w-full min-w-0 space-y-1.5 sm:flex-1">
           <Label className="text-sm font-medium text-muted-foreground">Item</Label>
           <Input
             value={line.item_name}

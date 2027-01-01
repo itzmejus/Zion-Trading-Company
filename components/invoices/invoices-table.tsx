@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Search } from "lucide-react"
+import { Eye, Search } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { LinkButton } from "@/components/shared/link-button"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
 import { deleteInvoice } from "@/lib/actions/invoices"
 import { formatCurrency, formatDate } from "@/lib/format"
@@ -50,8 +51,8 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
         </div>
       )}
 
-      {/* Mobile: stacked cards */}
-      <div className="space-y-3 sm:hidden">
+      {/* Phone: stacked cards */}
+      <div className="space-y-3 md:hidden">
         {filtered.map((invoice) => (
           <div key={invoice.id} className="space-y-2 rounded-md border p-4">
             <Link href={`/invoices/${invoice.id}`} className="block">
@@ -69,19 +70,30 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
             </Link>
             <div className="flex items-center justify-between border-t pt-2">
               <span className="font-semibold">{formatCurrency(invoice.grand_total)}</span>
-              <DeleteConfirmButton
-                itemLabel="Bill"
-                onConfirm={() => deleteInvoice(invoice.id)}
-              />
+              <div className="flex items-center gap-1">
+                <LinkButton
+                  href={`/invoices/${invoice.id}`}
+                  variant="outline"
+                  size="sm"
+                  aria-label={`View bill ${invoice.invoice_number}`}
+                >
+                  <Eye className="size-4" />
+                  View
+                </LinkButton>
+                <DeleteConfirmButton
+                  itemLabel="Bill"
+                  onConfirm={() => deleteInvoice(invoice.id)}
+                />
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Desktop: full table */}
+      {/* Tablet and desktop: full table */}
       {filtered.length > 0 && (
-        <div className="hidden rounded-md border sm:block">
-          <Table>
+        <div className="hidden rounded-md border md:block">
+          <Table className="text-sm xl:text-base">
             <TableHeader>
               <TableRow>
                 <TableHead>Bill #</TableHead>
@@ -96,11 +108,11 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
               {filtered.map((invoice) => (
                 <TableRow key={invoice.id}>
                   <TableCell className="font-medium">
-                    <Link href={`/invoices/${invoice.id}`} className="hover:underline">
+                    <Link href={`/invoices/${invoice.id}`} className="underline underline-offset-4">
                       {invoice.invoice_number}
                     </Link>
                   </TableCell>
-                  <TableCell>{invoice.customer_name}</TableCell>
+                  <TableCell className="min-w-28 break-words whitespace-normal">{invoice.customer_name}</TableCell>
                   <TableCell>{formatDate(invoice.invoice_date)}</TableCell>
                   <TableCell>
                     <Badge variant={invoice.bill_type === "cash" ? "secondary" : "outline"}>
@@ -109,7 +121,16 @@ export function InvoicesTable({ invoices }: { invoices: InvoiceListItem[] }) {
                   </TableCell>
                   <TableCell className="text-right">{formatCurrency(invoice.grand_total)}</TableCell>
                   <TableCell>
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-end gap-1">
+                      <LinkButton
+                        href={`/invoices/${invoice.id}`}
+                        variant="outline"
+                        size="sm"
+                        aria-label={`View bill ${invoice.invoice_number}`}
+                      >
+                        <Eye className="size-4" />
+                        View
+                      </LinkButton>
                       <DeleteConfirmButton
                         itemLabel="Bill"
                         onConfirm={() => deleteInvoice(invoice.id)}

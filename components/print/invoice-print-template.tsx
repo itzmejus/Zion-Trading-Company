@@ -12,7 +12,7 @@ export function InvoicePrintTemplate({
   const sameState = invoice.cgst_total > 0 || invoice.sgst_total > 0
 
   return (
-    <div className="mx-auto w-full max-w-[210mm] bg-white p-6 text-black shadow-sm sm:p-10 print:m-0 print:w-full print:max-w-none print:p-0 print:shadow-none">
+    <div className="mx-auto w-full max-w-[210mm] bg-white p-4 text-black shadow-sm md:p-6 xl:p-10 print:m-0 print:w-full print:max-w-none print:p-0 print:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-800 pb-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{companyProfile.company_name}</h1>
@@ -65,7 +65,8 @@ export function InvoicePrintTemplate({
         )}
       </div>
 
-      <table className="mt-4 w-full table-fixed border-collapse text-[11px] leading-tight">
+      <div className="mt-4 overflow-x-auto print:overflow-visible">
+      <table className="w-full table-auto print:table-fixed border-collapse text-[11px] leading-tight">
         <colgroup>
           <col className="w-[3%]" />
           <col className={sameState ? "w-[22%]" : "w-[31%]"} />
@@ -140,6 +141,7 @@ export function InvoicePrintTemplate({
           ))}
         </tbody>
       </table>
+      </div>
 
       <div className="mt-4 flex justify-end break-inside-avoid">
         <div className="w-full max-w-xs space-y-1.5 rounded-md border border-black/10 p-3 text-sm">

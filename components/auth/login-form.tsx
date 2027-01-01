@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -28,7 +29,10 @@ type LoginValues = z.infer<typeof loginSchema>
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSigningIn, setIsSigningIn] = useState(false)
+  // Stays pending until the dashboard is ready, so the button never looks idle.
+  const [isNavigating, startNavigation] = useTransition()
+  const isSubmitting = isSigningIn || isNavigating
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -37,18 +41,20 @@ export function LoginForm({ next }: { next?: string }) {
 
   async function onSubmit(values: LoginValues) {
     setError(null)
-    setIsSubmitting(true)
+    setIsSigningIn(true)
     const supabase = createClient()
     const { error: signInError } = await supabase.auth.signInWithPassword(values)
-    setIsSubmitting(false)
+    setIsSigningIn(false)
 
     if (signInError) {
       setError(signInError.message)
       return
     }
 
-    router.replace(next || "/dashboard")
-    router.refresh()
+    startNavigation(() => {
+      router.replace(next || "/dashboard")
+      router.refresh()
+    })
   }
 
   return (
@@ -82,6 +88,7 @@ export function LoginForm({ next }: { next?: string }) {
         />
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting && <Spinner />}
           {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>
       </form>

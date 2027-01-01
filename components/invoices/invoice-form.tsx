@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -247,7 +248,7 @@ export function InvoiceForm({
       </Card>
 
       <Card>
-        <CardContent className="ml-auto max-w-sm space-y-2 pt-6 text-base">
+        <CardContent className="ml-auto w-full max-w-sm space-y-2 pt-6 text-base">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Subtotal</span>
             <span>{formatCurrency(totals.subtotal)}</span>
@@ -293,7 +294,8 @@ export function InvoiceForm({
         </CardContent>
       </Card>
 
-      <Button onClick={handleSubmit} disabled={isSaving} size="lg">
+      <Button onClick={handleSubmit} disabled={isSaving} size="lg" className="w-full sm:w-auto">
+        {isSaving && <Spinner />}
         {isSaving ? "Saving..." : "Save bill"}
       </Button>
     </div>

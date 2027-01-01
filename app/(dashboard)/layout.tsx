@@ -13,9 +13,9 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-dvh">
       <AppSidebar companyName={companyName} />
-      <div className="flex min-h-dvh min-w-0 flex-col md:pl-64">
+      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-56 xl:pl-64">
         <MobileTopbar companyName={companyName} />
-        <main className="flex-1 overflow-x-hidden p-4 md:p-8">{children}</main>
+        <main className="flex-1 overflow-x-hidden p-4 md:p-6 xl:p-8">{children}</main>
       </div>
     </div>
   )

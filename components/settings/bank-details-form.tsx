@@ -7,6 +7,7 @@ import { z } from "zod"
 import { toast } from "sonner"
 import { Landmark } from "lucide-react"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -60,7 +61,7 @@ export function BankDetailsForm({ profile }: { profile: CompanyProfile }) {
   const hasAnyDetail = Object.values(preview).some((v) => v && v.trim())
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
@@ -132,6 +133,7 @@ export function BankDetailsForm({ profile }: { profile: CompanyProfile }) {
           </div>
 
           <Button type="submit" size="lg" disabled={isSaving} className="w-full sm:w-auto">
+            {isSaving && <Spinner />}
             {isSaving ? "Saving..." : "Save bank details"}
           </Button>
         </form>

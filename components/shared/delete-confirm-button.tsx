@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import {
   AlertDialog,
@@ -65,6 +66,7 @@ export function DeleteConfirmButton({
             disabled={isDeleting}
             onClick={handleConfirm}
           >
+            {isDeleting && <Spinner />}
             {isDeleting ? "Deleting..." : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>

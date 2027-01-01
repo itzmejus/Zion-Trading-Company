@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import Image from "next/image"
 import { toast } from "sonner"
 
+import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
@@ -78,6 +79,7 @@ export function SealSignatureForm({ profile }: { profile: CompanyProfile }) {
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
         >
+          {isUploading && <Spinner />}
           {isUploading ? "Uploading..." : sealUrl ? "Replace seal image" : "Upload seal image"}
         </Button>
       </div>

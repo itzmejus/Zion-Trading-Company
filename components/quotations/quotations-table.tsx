@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Search } from "lucide-react"
+import { Eye, Search } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
 import {
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { LinkButton } from "@/components/shared/link-button"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
 import { deleteQuotation } from "@/lib/actions/quotations"
 import { formatCurrency, formatDate } from "@/lib/format"
@@ -49,8 +50,8 @@ export function QuotationsTable({ quotations }: { quotations: QuotationListItem[
         </div>
       )}
 
-      {/* Mobile: stacked cards */}
-      <div className="space-y-3 sm:hidden">
+      {/* Phone: stacked cards */}
+      <div className="space-y-3 md:hidden">
         {filtered.map((quotation) => (
           <div key={quotation.id} className="space-y-2 rounded-md border p-4">
             <Link href={`/quotations/${quotation.id}`} className="block">
@@ -61,19 +62,30 @@ export function QuotationsTable({ quotations }: { quotations: QuotationListItem[
             </Link>
             <div className="flex items-center justify-between border-t pt-2">
               <span className="font-semibold">{formatCurrency(quotation.grand_total)}</span>
-              <DeleteConfirmButton
-                itemLabel="Quotation"
-                onConfirm={() => deleteQuotation(quotation.id)}
-              />
+              <div className="flex items-center gap-1">
+                <LinkButton
+                  href={`/quotations/${quotation.id}`}
+                  variant="outline"
+                  size="sm"
+                  aria-label={`View quotation ${quotation.quote_number}`}
+                >
+                  <Eye className="size-4" />
+                  View
+                </LinkButton>
+                <DeleteConfirmButton
+                  itemLabel="Quotation"
+                  onConfirm={() => deleteQuotation(quotation.id)}
+                />
+              </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Desktop: full table */}
+      {/* Tablet and desktop: full table */}
       {filtered.length > 0 && (
-        <div className="hidden rounded-md border sm:block">
-          <Table>
+        <div className="hidden rounded-md border md:block">
+          <Table className="text-sm xl:text-base">
             <TableHeader>
               <TableRow>
                 <TableHead>Quote #</TableHead>
@@ -87,15 +99,24 @@ export function QuotationsTable({ quotations }: { quotations: QuotationListItem[
               {filtered.map((quotation) => (
                 <TableRow key={quotation.id}>
                   <TableCell className="font-medium">
-                    <Link href={`/quotations/${quotation.id}`} className="hover:underline">
+                    <Link href={`/quotations/${quotation.id}`} className="underline underline-offset-4">
                       {quotation.quote_number}
                     </Link>
                   </TableCell>
-                  <TableCell>{quotation.customer_name}</TableCell>
+                  <TableCell className="min-w-28 break-words whitespace-normal">{quotation.customer_name}</TableCell>
                   <TableCell>{formatDate(quotation.quote_date)}</TableCell>
                   <TableCell className="text-right">{formatCurrency(quotation.grand_total)}</TableCell>
                   <TableCell>
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-end gap-1">
+                      <LinkButton
+                        href={`/quotations/${quotation.id}`}
+                        variant="outline"
+                        size="sm"
+                        aria-label={`View quotation ${quotation.quote_number}`}
+                      >
+                        <Eye className="size-4" />
+                        View
+                      </LinkButton>
                       <DeleteConfirmButton
                         itemLabel="Quotation"
                         onConfirm={() => deleteQuotation(quotation.id)}
