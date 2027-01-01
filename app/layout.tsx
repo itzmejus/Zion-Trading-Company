@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Zion Trading Company",
   description: "CRM for stock, customers, bills and quotations.",
+  appleWebApp: { capable: true, title: "Zion", statusBarStyle: "default" },
+  // Next only emits the unprefixed tag; older iPadOS versions read this one.
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {

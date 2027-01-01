@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import { ArrowLeft } from "lucide-react"
 import { InvoicePrintTemplate } from "@/components/print/invoice-print-template"
+import { LinkButton } from "@/components/shared/link-button"
 import { PrintButton } from "@/components/print/print-button"
 import { getInvoiceWithDetails } from "@/lib/data/invoices"
 import { getCompanyProfile } from "@/lib/data/company-profile"
@@ -31,7 +33,11 @@ export default async function InvoicePrintPage({
   return (
     <div className="bg-muted/40 py-6 print:bg-white print:py-0">
       <div className="mx-auto mb-4 flex w-full max-w-[210mm] flex-col gap-2 px-4 print:hidden">
-        <div className="flex justify-end">
+        <div className="flex justify-between">
+          <LinkButton variant="ghost" href={`/invoices/${id}`}>
+            <ArrowLeft className="size-4" />
+            Back to Bill
+          </LinkButton>
           <PrintButton />
         </div>
         <p className="text-sm text-muted-foreground">
