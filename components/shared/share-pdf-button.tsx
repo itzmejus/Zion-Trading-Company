@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { pdfFileName } from "@/lib/format"
 
 const noSubscription = () => () => {}
 
@@ -50,8 +51,7 @@ export function SharePdfButton({ url, documentNumber }: { url: string; documentN
   async function handleClick() {
     setIsPreparing(true)
     try {
-      const fileName = `${documentNumber.replace(/[^A-Za-z0-9_-]+/g, "-")}.pdf`
-      const file = fileRef.current ?? (await fetchPdf(url, fileName))
+      const file = fileRef.current ?? (await fetchPdf(url, pdfFileName(documentNumber)))
       if (!shares) {
         download(file)
         return

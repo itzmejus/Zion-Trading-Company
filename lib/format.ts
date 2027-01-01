@@ -8,6 +8,10 @@ export function formatCurrency(value: number): string {
   return currencyFormatter.format(value)
 }
 
+export function pdfFileName(documentNumber: string): string {
+  return `${documentNumber.replace(/[^A-Za-z0-9_-]+/g, "-")}.pdf`
+}
+
 export function formatDate(value: string): string {
   return new Date(value).toLocaleDateString("en-IN", {
     day: "2-digit",

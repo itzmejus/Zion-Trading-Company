@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
-import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { SaveButton } from "@/components/shared/save-button"
 import { CustomerCombobox } from "@/components/shared/customer-combobox"
 import { InvoiceLineItemRow } from "@/components/invoices/invoice-line-item-row"
 import { createInvoice } from "@/lib/actions/invoices"
@@ -46,6 +46,12 @@ function emptyLine(): InvoiceLineState {
   }
 }
 
+/** Whether anything has been filled in on a line. */
+function isLineEdited(line: InvoiceLineState) {
+  const { key, ...blank } = emptyLine()
+  return JSON.stringify({ ...blank, key }) !== JSON.stringify({ ...blank, ...line, key })
+}
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -61,7 +67,8 @@ export function InvoiceForm({
 }) {
   const [customerId, setCustomerId] = useState<string | undefined>()
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
-  const [invoiceDate, setInvoiceDate] = useState(todayISO())
+  const [invoiceDate, setInvoiceDate] = useState(todayISO)
+  const [initialDate] = useState(invoiceDate)
   const [billType, setBillType] = useState<BillType>("cash")
   const [notes, setNotes] = useState("")
   const [lines, setLines] = useState<InvoiceLineState[]>([emptyLine()])
@@ -109,6 +116,14 @@ export function InvoiceForm({
     [computed]
   )
 
+  const isChanged =
+    !!customerId ||
+    !!notes ||
+    invoiceDate !== initialDate ||
+    billType !== "cash" ||
+    lines.length > 1 ||
+    lines.some(isLineEdited)
+
   function updateLine(key: string, patch: Partial<InvoiceLineState>) {
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)))
   }
@@ -147,8 +162,8 @@ export function InvoiceForm({
       return
     }
 
-    if (lines.some((l) => l.qty <= 0)) {
-      toast.error("Every line needs a quantity above 0")
+    if (lines.some((l) => l.qty < 1)) {
+      toast.error("Every line needs a quantity of 1 or more")
       return
     }
     const repeated = findRepeatedItem(lines)
@@ -208,7 +223,7 @@ export function InvoiceForm({
           <CardTitle>Bill details</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5 sm:col-span-2">
+          <div className="min-w-0 space-y-1.5 sm:col-span-2">
             <Label>Bill to</Label>
             <CustomerCombobox
               customers={customers}
@@ -342,10 +357,9 @@ export function InvoiceForm({
         </CardContent>
       </Card>
 
-      <Button onClick={handleSubmit} disabled={isSaving} size="lg" className="w-full sm:w-auto">
-        {isSaving && <Spinner />}
-        {isSaving ? "Saving..." : "Save bill"}
-      </Button>
+      <SaveButton onClick={handleSubmit} isChanged={isChanged} isSaving={isSaving}>
+        Save bill
+      </SaveButton>
     </div>
   )
 }

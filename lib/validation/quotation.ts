@@ -3,7 +3,7 @@ import { z } from "zod"
 export const quotationItemInputSchema = z.object({
   product_id: z.string().uuid().nullable().optional(),
   item_name: z.string().min(1, "Required"),
-  qty: z.number().positive("Must be greater than 0"),
+  qty: z.number().min(1, "Quantity must be 1 or more"),
   rate: z.number().min(0),
   discount_percent: z.number().min(0).max(100),
 })

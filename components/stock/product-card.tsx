@@ -1,15 +1,17 @@
 import { Badge } from "@/components/ui/badge"
 import { ProductFormDialog } from "@/components/stock/product-form-dialog"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
+import { ProductImage } from "@/components/stock/product-image"
 import { deleteProduct } from "@/lib/actions/products"
 import { formatCurrency } from "@/lib/format"
-import { LOW_STOCK_THRESHOLD } from "@/lib/stock"
+import { stockStatus } from "@/lib/stock"
 import { cn } from "@/lib/utils"
 import type { Product } from "@/lib/types/database"
 
 function StockBadge({ product }: { product: Product }) {
-  const isOut = product.stock_qty <= 0
-  const isLow = !isOut && product.stock_qty < LOW_STOCK_THRESHOLD
+  const status = stockStatus(product)
+  const isOut = status === "out"
+  const isLow = status === "low"
 
   return (
     <Badge
@@ -29,8 +31,9 @@ function StockBadge({ product }: { product: Product }) {
 export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="flex min-w-0 flex-col rounded-xl border bg-card shadow-xs">
-      <div className="flex items-start justify-between gap-3 p-4">
-        <div className="min-w-0 space-y-1">
+      <div className="flex items-start gap-3 p-4">
+        <ProductImage url={product.image_url} name={product.name} />
+        <div className="min-w-0 flex-1 space-y-1">
           <h2 className="leading-snug font-semibold break-words">{product.name}</h2>
           <p className="text-sm break-words text-muted-foreground">
             {product.supplier_name || "No supplier"}

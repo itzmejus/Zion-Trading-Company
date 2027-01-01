@@ -7,8 +7,7 @@ import { z } from "zod"
 import { toast } from "sonner"
 import { Landmark } from "lucide-react"
 
-import { Spinner } from "@/components/ui/spinner"
-import { Button } from "@/components/ui/button"
+import { SaveButton } from "@/components/shared/save-button"
 import { Input } from "@/components/ui/input"
 import {
   Form,
@@ -54,6 +53,7 @@ export function BankDetailsForm({ profile }: { profile: CompanyProfile }) {
       toast.error(result.error)
       return
     }
+    form.reset(values)
     toast.success("Bank details saved")
   }
 
@@ -132,10 +132,9 @@ export function BankDetailsForm({ profile }: { profile: CompanyProfile }) {
             />
           </div>
 
-          <Button type="submit" size="lg" disabled={isSaving} className="w-full sm:w-auto">
-            {isSaving && <Spinner />}
-            {isSaving ? "Saving..." : "Save bank details"}
-          </Button>
+          <SaveButton type="submit" isChanged={form.formState.isDirty} isSaving={isSaving}>
+            Save bank details
+          </SaveButton>
         </form>
       </Form>
 

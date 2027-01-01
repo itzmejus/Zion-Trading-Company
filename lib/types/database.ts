@@ -61,6 +61,7 @@ export interface Database {
           pincode: string
           gstin: string
           phone: string
+          whatsapp: string
           email: string
           created_at: string
         }
@@ -82,6 +83,7 @@ export interface Database {
           sgst_percent: number
           cgst_percent: number
           stock_qty: number
+          image_url: string | null
           created_at: string
           updated_at: string
         }

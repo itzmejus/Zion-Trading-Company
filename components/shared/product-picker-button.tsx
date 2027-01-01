@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { PackageSearch } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,8 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { MAX_PICKER_RESULTS, MoreResultsNote, pickerListHeight } from "@/components/shared/picker-list"
+import { ProductImage } from "@/components/stock/product-image"
 import { formatCurrency } from "@/lib/format"
 import { productSearchScore } from "@/lib/bill-lines"
 import type { Product } from "@/lib/types/database"
@@ -31,9 +33,24 @@ export function ProductPickerButton({
   requireStock?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
+
+  const matches = useMemo(() => {
+    if (!query.trim()) return products
+    return products
+      .map((product) => ({ product, score: productSearchScore(query, product.name, product.hsn_code) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(({ product }) => product)
+  }, [products, query])
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) setQuery("")
+    setOpen(nextOpen)
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger
         render={
           <Button
@@ -49,25 +66,31 @@ export function ProductPickerButton({
         <span className="hidden sm:inline">From stock</span>
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="end">
-        <Command filter={(_id, search, [name = "", hsn = ""] = []) => productSearchScore(search, name, hsn)}>
-          <CommandInput placeholder="Search stock by item name..." />
-          <CommandList>
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Search stock by item name..."
+            value={query}
+            onValueChange={setQuery}
+          />
+          <CommandList style={{ height: pickerListHeight(products.length, 4) }}>
             <CommandEmpty>No product found.</CommandEmpty>
             <CommandGroup>
-              {products.map((product) => {
+              {matches.slice(0, MAX_PICKER_RESULTS).map((product) => {
                 const isUsed = unavailableIds.includes(product.id)
                 const isOut = requireStock && product.stock_qty <= 0
                 return (
                   <CommandItem
                     key={product.id}
                     value={product.id}
-                    keywords={[product.name, product.hsn_code]}
                     disabled={isUsed || isOut}
                     onSelect={() => {
                       onSelect(product)
                       setOpen(false)
                     }}
                   >
+                    {product.image_url && (
+                      <ProductImage url={product.image_url} name="" className="size-10 rounded-md" />
+                    )}
                     <div className="min-w-0">
                       <p className="break-words">{product.name}</p>
                       <p className="text-sm text-muted-foreground">
@@ -83,6 +106,7 @@ export function ProductPickerButton({
                 )
               })}
             </CommandGroup>
+            <MoreResultsNote total={matches.length} />
           </CommandList>
         </Command>
       </PopoverContent>

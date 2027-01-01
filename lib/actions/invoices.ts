@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { removeSharedPdf } from "@/lib/pdf/share"
 import { financialYearLabel } from "@/lib/numbering"
 import { computeLineItem, computeDocumentTotals } from "@/lib/gst"
 import { invoiceInputSchema, type InvoiceInput } from "@/lib/validation/invoice"
@@ -97,6 +98,7 @@ export async function deleteInvoice(id: string) {
 
   const { error } = await supabase.rpc("delete_invoice", { p_invoice_id: id })
   if (error) return { error: error.message }
+  await removeSharedPdf("invoices", id)
 
   revalidatePath("/invoices")
   revalidatePath("/stock")

@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react"
 import { QuotationPrintTemplate } from "@/components/print/quotation-print-template"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
 import { SharePdfButton } from "@/components/shared/share-pdf-button"
+import { WhatsAppShareButton } from "@/components/shared/whatsapp-share-button"
 import { LinkButton } from "@/components/shared/link-button"
 import { getQuotationWithDetails } from "@/lib/data/quotations"
 import { getCompanyProfile } from "@/lib/data/company-profile"
@@ -31,6 +32,14 @@ export default async function QuotationDetailPage({
         </LinkButton>
         <div className="flex flex-wrap gap-2">
           <SharePdfButton url={`/quotations/${id}/pdf`} documentNumber={quotation.quote_number} />
+          <WhatsAppShareButton
+            pdfUrl={`/quotations/${id}/pdf`}
+            documentLabel="quotation"
+            documentNumber={quotation.quote_number}
+            total={quotation.grand_total}
+            customer={quotation.customer}
+            senderName={companyProfile.company_name}
+          />
           <LinkButton variant="outline" href={`/quotations/${id}/print`} target="_blank">
             <Printer className="size-4" />
             Print

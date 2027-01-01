@@ -14,8 +14,27 @@ import {
 } from "@/components/ui/table"
 import { CustomerFormDialog } from "@/components/companies/customer-form-dialog"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
+import { WhatsAppIcon } from "@/components/shared/whatsapp-icon"
+import { whatsappDigits, whatsappUrl } from "@/lib/whatsapp"
 import { deleteCustomer } from "@/lib/actions/customers"
 import type { Customer } from "@/lib/types/database"
+
+function WhatsAppLink({ customer }: { customer: Customer }) {
+  const digits = whatsappDigits(customer.whatsapp ?? "")
+  if (!digits) return null
+  return (
+    <a
+      href={whatsappUrl(digits)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Open WhatsApp chat with ${customer.name}`}
+      className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline pointer-coarse:min-h-11"
+    >
+      <WhatsAppIcon className="size-4 shrink-0 text-[#128c4a]" />
+      {customer.whatsapp}
+    </a>
+  )
+}
 
 export function CustomersTable({ customers }: { customers: Customer[] }) {
   const [query, setQuery] = useState("")
@@ -71,6 +90,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
             <div className="space-y-0.5 border-t pt-2 text-sm text-muted-foreground">
               <p>{customer.state || "—"} · {customer.phone || "—"}</p>
               {customer.gstin && <p>GSTIN: {customer.gstin}</p>}
+              <WhatsAppLink customer={customer} />
             </div>
           </div>
         ))}
@@ -87,6 +107,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
                 <TableHead>GSTIN</TableHead>
                 <TableHead>State</TableHead>
                 <TableHead>Phone</TableHead>
+                <TableHead>WhatsApp</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -98,6 +119,7 @@ export function CustomersTable({ customers }: { customers: Customer[] }) {
                   <TableCell>{customer.gstin || "—"}</TableCell>
                   <TableCell>{customer.state || "—"}</TableCell>
                   <TableCell>{customer.phone || "—"}</TableCell>
+                  <TableCell>{customer.whatsapp ? <WhatsAppLink customer={customer} /> : "—"}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <CustomerFormDialog customer={customer} />

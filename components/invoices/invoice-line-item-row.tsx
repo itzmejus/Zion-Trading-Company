@@ -4,9 +4,9 @@ import { PackageCheck, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { NumberInput } from "@/components/shared/number-input"
 import { ProductPickerButton } from "@/components/shared/product-picker-button"
 import { formatCurrency } from "@/lib/format"
-import { selectOnFocus } from "@/lib/utils"
 import type { LineItemComputed } from "@/lib/gst"
 import type { Product } from "@/lib/types/database"
 import type { InvoiceLineState } from "@/components/invoices/invoice-form"
@@ -102,16 +102,18 @@ export function InvoiceLineItemRow({
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Qty</Label>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
+          <NumberInput
             value={line.qty}
             max={linkedProduct?.stock_qty}
-            aria-invalid={exceedsStock}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ qty: e.target.valueAsNumber || 0 })}
+            min="1"
+            aria-invalid={exceedsStock || line.qty < 1}
+            onValueChange={(qty) => onChange({ qty })}
           />
+          {line.qty < 1 && (
+            <p role="alert" className="text-sm text-destructive">
+              Minimum is 1
+            </p>
+          )}
           {exceedsStock && (
             <p role="alert" className="text-sm text-destructive">
               Only {linkedProduct.stock_qty} in stock
@@ -120,49 +122,33 @@ export function InvoiceLineItemRow({
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Rate</Label>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
+          <NumberInput
             value={line.rate}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ rate: e.target.valueAsNumber || 0 })}
+            onValueChange={(rate) => onChange({ rate })}
           />
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Disc %</Label>
-          <Input
-            type="number"
-            min="0"
+          <NumberInput
             max="100"
-            step="0.01"
             value={line.discount_percent}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ discount_percent: e.target.valueAsNumber || 0 })}
+            onValueChange={(discount_percent) => onChange({ discount_percent })}
           />
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">SGST %</Label>
-          <Input
-            type="number"
-            min="0"
+          <NumberInput
             max="100"
-            step="0.01"
             value={line.sgst_percent}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ sgst_percent: e.target.valueAsNumber || 0 })}
+            onValueChange={(sgst_percent) => onChange({ sgst_percent })}
           />
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">CGST %</Label>
-          <Input
-            type="number"
-            min="0"
+          <NumberInput
             max="100"
-            step="0.01"
             value={line.cgst_percent}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ cgst_percent: e.target.valueAsNumber || 0 })}
+            onValueChange={(cgst_percent) => onChange({ cgst_percent })}
           />
         </div>
       </div>

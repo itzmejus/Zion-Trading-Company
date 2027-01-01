@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react"
 import { InvoicePrintTemplate } from "@/components/print/invoice-print-template"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
 import { SharePdfButton } from "@/components/shared/share-pdf-button"
+import { WhatsAppShareButton } from "@/components/shared/whatsapp-share-button"
 import { LinkButton } from "@/components/shared/link-button"
 import { getInvoiceWithDetails } from "@/lib/data/invoices"
 import { getCompanyProfile } from "@/lib/data/company-profile"
@@ -31,6 +32,14 @@ export default async function InvoiceDetailPage({
         </LinkButton>
         <div className="flex flex-wrap gap-2">
           <SharePdfButton url={`/invoices/${id}/pdf`} documentNumber={invoice.invoice_number} />
+          <WhatsAppShareButton
+            pdfUrl={`/invoices/${id}/pdf`}
+            documentLabel="bill"
+            documentNumber={invoice.invoice_number}
+            total={invoice.grand_total}
+            customer={invoice.customer}
+            senderName={companyProfile.company_name}
+          />
           <LinkButton variant="outline" href={`/invoices/${id}/print`} target="_blank">
             <Printer className="size-4" />
             Print

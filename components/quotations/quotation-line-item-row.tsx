@@ -4,9 +4,9 @@ import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { NumberInput } from "@/components/shared/number-input"
 import { ProductPickerButton } from "@/components/shared/product-picker-button"
 import { formatCurrency } from "@/lib/format"
-import { selectOnFocus } from "@/lib/utils"
 import type { Product } from "@/lib/types/database"
 import type { QuotationLineState } from "@/components/quotations/quotation-form"
 
@@ -63,36 +63,31 @@ export function QuotationLineItemRow({
       <div className="grid grid-cols-3 gap-3">
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Qty</Label>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
+          <NumberInput
+            min="1"
+            aria-invalid={line.qty < 1}
             value={line.qty}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ qty: e.target.valueAsNumber || 0 })}
+            onValueChange={(qty) => onChange({ qty })}
           />
+          {line.qty < 1 && (
+            <p role="alert" className="text-sm text-destructive">
+              Minimum is 1
+            </p>
+          )}
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Rate</Label>
-          <Input
-            type="number"
-            min="0"
-            step="0.01"
+          <NumberInput
             value={line.rate}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ rate: e.target.valueAsNumber || 0 })}
+            onValueChange={(rate) => onChange({ rate })}
           />
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Disc %</Label>
-          <Input
-            type="number"
-            min="0"
+          <NumberInput
             max="100"
-            step="0.01"
             value={line.discount_percent}
-            onFocus={selectOnFocus}
-            onChange={(e) => onChange({ discount_percent: e.target.valueAsNumber || 0 })}
+            onValueChange={(discount_percent) => onChange({ discount_percent })}
           />
         </div>
       </div>

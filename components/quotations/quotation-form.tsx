@@ -4,12 +4,12 @@ import { useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
-import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { SaveButton } from "@/components/shared/save-button"
 import { CustomerCombobox } from "@/components/shared/customer-combobox"
 import { QuotationLineItemRow } from "@/components/quotations/quotation-line-item-row"
 import { createQuotation } from "@/lib/actions/quotations"
@@ -37,6 +37,12 @@ function emptyLine(): QuotationLineState {
   }
 }
 
+/** Whether anything has been filled in on a line. */
+function isLineEdited(line: QuotationLineState) {
+  const { key, ...blank } = emptyLine()
+  return JSON.stringify({ ...blank, key }) !== JSON.stringify({ ...blank, ...line, key })
+}
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -52,7 +58,8 @@ export function QuotationForm({
 }) {
   const [customerId, setCustomerId] = useState<string | undefined>()
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null)
-  const [quoteDate, setQuoteDate] = useState(todayISO())
+  const [quoteDate, setQuoteDate] = useState(todayISO)
+  const [initialDate] = useState(quoteDate)
   const [notes, setNotes] = useState("")
   const [lines, setLines] = useState<QuotationLineState[]>([emptyLine()])
   const [isSaving, setIsSaving] = useState(false)
@@ -83,6 +90,13 @@ export function QuotationForm({
     [computed]
   )
 
+  const isChanged =
+    !!customerId ||
+    !!notes ||
+    quoteDate !== initialDate ||
+    lines.length > 1 ||
+    lines.some(isLineEdited)
+
   function updateLine(key: string, patch: Partial<QuotationLineState>) {
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)))
   }
@@ -98,6 +112,10 @@ export function QuotationForm({
     }
     if (lines.some((l) => !l.item_name.trim())) {
       toast.error("Every line needs an item name")
+      return
+    }
+    if (lines.some((l) => l.qty < 1)) {
+      toast.error("Every line needs a quantity of 1 or more")
       return
     }
 
@@ -139,7 +157,7 @@ export function QuotationForm({
           <CardTitle>Quotation details</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <div className="space-y-1.5 sm:col-span-2">
+          <div className="min-w-0 space-y-1.5 sm:col-span-2">
             <Label>Quote for</Label>
             <CustomerCombobox
               customers={customers}
@@ -228,10 +246,9 @@ export function QuotationForm({
         </CardContent>
       </Card>
 
-      <Button onClick={handleSubmit} disabled={isSaving} size="lg" className="w-full sm:w-auto">
-        {isSaving && <Spinner />}
-        {isSaving ? "Saving..." : "Save quotation"}
-      </Button>
+      <SaveButton onClick={handleSubmit} isChanged={isChanged} isSaving={isSaving}>
+        Save quotation
+      </SaveButton>
     </div>
   )
 }

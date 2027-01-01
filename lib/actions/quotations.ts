@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { removeSharedPdf } from "@/lib/pdf/share"
 import { nextDocumentNumber } from "@/lib/numbering"
 import { computeQuoteLineTotal, computeQuoteTotals } from "@/lib/quotation-calc"
 import { quotationInputSchema, type QuotationInput } from "@/lib/validation/quotation"
@@ -90,6 +91,7 @@ export async function deleteQuotation(id: string) {
   const supabase = await createClient()
   const { error } = await supabase.from("quotations").delete().eq("id", id)
   if (error) return { error: error.message }
+  await removeSharedPdf("quotations", id)
 
   revalidatePath("/quotations")
   return { error: null }

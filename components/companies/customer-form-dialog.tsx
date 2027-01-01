@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form"
 import { Pencil, Plus } from "lucide-react"
 import { toast } from "sonner"
 
-import { Spinner } from "@/components/ui/spinner"
+import { SaveButton } from "@/components/shared/save-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -28,6 +28,21 @@ import { createCustomer, updateCustomer } from "@/lib/actions/customers"
 import { customerSchema, type CustomerValues } from "@/lib/validation/customer"
 import type { Customer } from "@/lib/types/database"
 
+function toFormValues(customer?: Customer): CustomerValues {
+  return {
+    name: customer?.name ?? "",
+    contact_person: customer?.contact_person ?? "",
+    gstin: customer?.gstin ?? "",
+    phone: customer?.phone ?? "",
+    whatsapp: customer?.whatsapp ?? "",
+    email: customer?.email ?? "",
+    address: customer?.address ?? "",
+    city: customer?.city ?? "",
+    state: customer?.state ?? "Kerala",
+    pincode: customer?.pincode ?? "",
+  }
+}
+
 export function CustomerFormDialog({ customer }: { customer?: Customer }) {
   const [open, setOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -35,18 +50,15 @@ export function CustomerFormDialog({ customer }: { customer?: Customer }) {
 
   const form = useForm<CustomerValues>({
     resolver: zodResolver(customerSchema),
-    defaultValues: {
-      name: customer?.name ?? "",
-      contact_person: customer?.contact_person ?? "",
-      gstin: customer?.gstin ?? "",
-      phone: customer?.phone ?? "",
-      email: customer?.email ?? "",
-      address: customer?.address ?? "",
-      city: customer?.city ?? "",
-      state: customer?.state ?? "Kerala",
-      pincode: customer?.pincode ?? "",
-    },
+    defaultValues: toFormValues(customer),
   })
+  const { isDirty } = form.formState
+
+  function handleOpenChange(nextOpen: boolean) {
+    // Start each edit from the latest saved values, not those from page load.
+    if (nextOpen && isEdit) form.reset(toFormValues(customer))
+    setOpen(nextOpen)
+  }
 
   async function onSubmit(values: CustomerValues) {
     setIsSaving(true)
@@ -66,7 +78,7 @@ export function CustomerFormDialog({ customer }: { customer?: Customer }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={isEdit ? <Button variant="ghost" size="icon-sm" /> : <Button />}
       >
@@ -143,6 +155,19 @@ export function CustomerFormDialog({ customer }: { customer?: Customer }) {
               />
               <FormField
                 control={form.control}
+                name="whatsapp"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>WhatsApp number</FormLabel>
+                    <FormControl>
+                      <Input type="tel" {...field} placeholder="98765 43210" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
@@ -207,10 +232,9 @@ export function CustomerFormDialog({ customer }: { customer?: Customer }) {
                 )}
               />
             </div>
-            <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSaving}>
-              {isSaving && <Spinner />}
-              {isSaving ? "Saving..." : isEdit ? "Save changes" : "Add company"}
-            </Button>
+            <SaveButton type="submit" isChanged={isDirty} isSaving={isSaving}>
+              {isEdit ? "Save changes" : "Add company"}
+            </SaveButton>
           </form>
         </Form>
       </DialogContent>

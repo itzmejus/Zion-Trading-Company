@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form"
 import { Pencil, Plus } from "lucide-react"
 import { toast } from "sonner"
 
-import { Spinner } from "@/components/ui/spinner"
+import { SaveButton } from "@/components/shared/save-button"
+import { NumberInput } from "@/components/shared/number-input"
+import { ProductImageField, type ImageChange } from "@/components/stock/product-image-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -26,7 +28,6 @@ import {
 } from "@/components/ui/form"
 import { createProduct, updateProduct } from "@/lib/actions/products"
 import { productSchema, type ProductValues } from "@/lib/validation/product"
-import { selectOnFocus } from "@/lib/utils"
 import type { Product } from "@/lib/types/database"
 
 function NumberField({
@@ -48,14 +49,13 @@ function NumberField({
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Input
-              type="number"
-              step="0.01"
-              min="0"
+            <NumberInput
               max={max}
-              {...field}
-              onFocus={selectOnFocus}
-              onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onBlur={field.onBlur}
+              onValueChange={field.onChange}
             />
           </FormControl>
           <FormMessage />
@@ -89,19 +89,25 @@ export function ProductFormDialog({ product }: { product?: Product }) {
     defaultValues: toFormValues(product),
   })
 
-  const stockEdited = form.formState.dirtyFields.stock_qty
+  const [image, setImage] = useState<ImageChange>(undefined)
+
+  const { isDirty, dirtyFields } = form.formState
+  const stockEdited = dirtyFields.stock_qty
 
   function handleOpenChange(nextOpen: boolean) {
     // Start each edit from the latest saved values, not those from page load.
-    if (nextOpen && isEdit) form.reset(toFormValues(product))
+    if (nextOpen && isEdit) {
+      form.reset(toFormValues(product))
+      setImage(undefined)
+    }
     setOpen(nextOpen)
   }
 
   async function onSubmit(values: ProductValues) {
     setIsSaving(true)
     const result = isEdit
-      ? await updateProduct(product.id, values, !!stockEdited)
-      : await createProduct(values)
+      ? await updateProduct(product.id, values, !!stockEdited, image)
+      : await createProduct(values, image)
     setIsSaving(false)
 
     if (result.error) {
@@ -111,7 +117,10 @@ export function ProductFormDialog({ product }: { product?: Product }) {
 
     toast.success(isEdit ? "Product updated" : "Product added")
     setOpen(false)
-    if (!isEdit) form.reset()
+    if (!isEdit) {
+      form.reset()
+      setImage(undefined)
+    }
   }
 
   return (
@@ -143,6 +152,11 @@ export function ProductFormDialog({ product }: { product?: Product }) {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <ProductImageField
+              savedUrl={product?.image_url ?? null}
+              change={image}
+              onChange={setImage}
+            />
             <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 md:grid-cols-3">
               <FormField
                 control={form.control}
@@ -203,10 +217,13 @@ export function ProductFormDialog({ product }: { product?: Product }) {
               <NumberField control={form.control} name="stock_qty" label="Stock qty" />
             </div>
 
-            <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSaving}>
-              {isSaving && <Spinner />}
-              {isSaving ? "Saving..." : isEdit ? "Save changes" : "Add product"}
-            </Button>
+            <SaveButton
+              type="submit"
+              isChanged={isDirty || image !== undefined}
+              isSaving={isSaving}
+            >
+              {isEdit ? "Save changes" : "Add product"}
+            </SaveButton>
           </form>
         </Form>
       </DialogContent>
