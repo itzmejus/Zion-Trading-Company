@@ -3,6 +3,7 @@ import { ArrowLeft, Printer } from "lucide-react"
 
 import { InvoicePrintTemplate } from "@/components/print/invoice-print-template"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
+import { SharePdfButton } from "@/components/shared/share-pdf-button"
 import { LinkButton } from "@/components/shared/link-button"
 import { getInvoiceWithDetails } from "@/lib/data/invoices"
 import { getCompanyProfile } from "@/lib/data/company-profile"
@@ -28,7 +29,8 @@ export default async function InvoiceDetailPage({
           <ArrowLeft className="size-4" />
           Back to Bills
         </LinkButton>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <SharePdfButton url={`/invoices/${id}/pdf`} documentNumber={invoice.invoice_number} />
           <LinkButton variant="outline" href={`/invoices/${id}/print`} target="_blank">
             <Printer className="size-4" />
             Print

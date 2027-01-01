@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { ArrowLeft } from "lucide-react"
 import { InvoicePrintTemplate } from "@/components/print/invoice-print-template"
+import { SharePdfButton } from "@/components/shared/share-pdf-button"
 import { LinkButton } from "@/components/shared/link-button"
 import { PrintButton } from "@/components/print/print-button"
 import { getInvoiceWithDetails } from "@/lib/data/invoices"
@@ -33,12 +34,15 @@ export default async function InvoicePrintPage({
   return (
     <div className="bg-muted/40 py-6 print:bg-white print:py-0">
       <div className="mx-auto mb-4 flex w-full max-w-[210mm] flex-col gap-2 px-4 print:hidden">
-        <div className="flex justify-between">
+        <div className="flex flex-wrap justify-between gap-2">
           <LinkButton variant="ghost" href={`/invoices/${id}`}>
             <ArrowLeft className="size-4" />
             Back to Bill
           </LinkButton>
-          <PrintButton />
+          <div className="flex gap-2">
+            <SharePdfButton url={`/invoices/${id}/pdf`} documentNumber={invoice.invoice_number} />
+            <PrintButton />
+          </div>
         </div>
         <p className="text-sm text-muted-foreground">
           Tip: in the print dialog, open &ldquo;More settings&rdquo; and turn off &ldquo;Headers and
