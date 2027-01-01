@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
@@ -13,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { CustomerCombobox } from "@/components/shared/customer-combobox"
 import { InvoiceLineItemRow } from "@/components/invoices/invoice-line-item-row"
 import { createInvoice } from "@/lib/actions/invoices"
+import { findRepeatedItem, repeatedItemMessage, normalizeName } from "@/lib/bill-lines"
 import { computeLineItem, computeDocumentTotals } from "@/lib/gst"
 import { formatCurrency } from "@/lib/format"
 import type { CompanyProfile, Customer, Product } from "@/lib/types/database"
@@ -64,6 +66,10 @@ export function InvoiceForm({
   const [notes, setNotes] = useState("")
   const [lines, setLines] = useState<InvoiceLineState[]>([emptyLine()])
   const [isSaving, setIsSaving] = useState(false)
+  const router = useRouter()
+
+  const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products])
+  const usedProductIds = lines.flatMap((l) => (l.product_id ? [l.product_id] : []))
 
   const sameState =
     !!companyProfile.state &&
@@ -107,6 +113,26 @@ export function InvoiceForm({
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)))
   }
 
+  function pickProduct(key: string, product: Product) {
+    updateLine(key, {
+      product_id: product.id,
+      item_name: product.name,
+      hsn_code: product.hsn_code,
+      rate: product.selling_cost,
+      sgst_percent: product.sgst_percent,
+      cgst_percent: product.cgst_percent,
+    })
+  }
+
+  /** A typed name that exactly matches one stock product is linked to it. */
+  function linkTypedName(line: InvoiceLineState) {
+    if (line.product_id || !line.item_name.trim()) return
+    const matches = products.filter((p) => normalizeName(p.name) === normalizeName(line.item_name))
+    if (matches.length === 1 && !usedProductIds.includes(matches[0].id)) {
+      pickProduct(line.key, matches[0])
+    }
+  }
+
   function removeLine(key: string) {
     setLines((prev) => (prev.length > 1 ? prev.filter((l) => l.key !== key) : prev))
   }
@@ -119,6 +145,23 @@ export function InvoiceForm({
     if (lines.some((l) => !l.item_name.trim())) {
       toast.error("Every line needs an item name")
       return
+    }
+
+    if (lines.some((l) => l.qty <= 0)) {
+      toast.error("Every line needs a quantity above 0")
+      return
+    }
+    const repeated = findRepeatedItem(lines)
+    if (repeated) {
+      toast.error(repeatedItemMessage(repeated))
+      return
+    }
+    for (const line of lines) {
+      const product = line.product_id ? productById.get(line.product_id) : undefined
+      if (product && line.qty > product.stock_qty) {
+        toast.error(`Only ${product.stock_qty} ${product.unit} of "${product.name}" in stock`)
+        return
+      }
     }
 
     setIsSaving(true)
@@ -142,6 +185,7 @@ export function InvoiceForm({
 
     if (result?.error) {
       toast.error(result.error)
+      router.refresh() // stock may have changed on another device
     }
   }
 
@@ -229,6 +273,10 @@ export function InvoiceForm({
                 line={line}
                 calc={calc}
                 products={products}
+                linkedProduct={line.product_id ? productById.get(line.product_id) : undefined}
+                usedProductIds={usedProductIds}
+                onPickProduct={(product) => pickProduct(line.key, product)}
+                onNameBlur={() => linkTypedName(line)}
                 sameState={sameState}
                 onChange={(patch) => updateLine(line.key, patch)}
                 onRemove={() => removeLine(line.key)}

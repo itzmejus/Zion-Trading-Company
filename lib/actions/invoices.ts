@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { nextDocumentNumber } from "@/lib/numbering"
+import { financialYearLabel } from "@/lib/numbering"
 import { computeLineItem, computeDocumentTotals } from "@/lib/gst"
 import { invoiceInputSchema, type InvoiceInput } from "@/lib/validation/invoice"
 
@@ -50,22 +50,10 @@ export async function createInvoice(input: InvoiceInput) {
     }))
   )
 
-  let invoiceNumber: string
-  try {
-    invoiceNumber = await nextDocumentNumber(
-      supabase,
-      "invoice",
-      profile.invoice_prefix,
-      new Date(invoice_date)
-    )
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : "Failed to generate invoice number" }
-  }
-
-  const { data: invoice, error: insertError } = await supabase
-    .from("invoices")
-    .insert({
-      invoice_number: invoiceNumber,
+  // One database transaction: checks stock, numbers the bill, saves it and
+  // reduces stock. If anything fails, nothing is saved.
+  const { data: invoiceId, error } = await supabase.rpc("create_invoice", {
+    p_invoice: {
       invoice_date,
       bill_type,
       customer_id,
@@ -76,84 +64,39 @@ export async function createInvoice(input: InvoiceInput) {
       sgst_total: totals.sgstTotal,
       igst_total: totals.igstTotal,
       grand_total: totals.grandTotal,
-    })
-    .select("id")
-    .single()
+    },
+    p_items: computed.map(({ item, calc }, index) => ({
+      product_id: item.product_id ?? null,
+      item_name: item.item_name,
+      hsn_code: item.hsn_code ?? "",
+      qty: item.qty,
+      rate: item.rate,
+      discount_percent: item.discount_percent,
+      sgst_percent: item.sgst_percent,
+      cgst_percent: item.cgst_percent,
+      cgst_amount: calc.cgstAmount,
+      sgst_amount: calc.sgstAmount,
+      igst_amount: calc.igstAmount,
+      gross_amount: calc.gross,
+      total_amount: calc.total,
+      sort_order: index,
+    })),
+    p_prefix: profile.invoice_prefix,
+    p_financial_year: financialYearLabel(),
+  })
 
-  if (insertError) return { error: insertError.message }
-
-  const itemRows = computed.map(({ item, calc }, index) => ({
-    invoice_id: invoice.id,
-    product_id: item.product_id ?? null,
-    item_name: item.item_name,
-    hsn_code: item.hsn_code ?? "",
-    qty: item.qty,
-    rate: item.rate,
-    discount_percent: item.discount_percent,
-    sgst_percent: item.sgst_percent,
-    cgst_percent: item.cgst_percent,
-    cgst_amount: calc.cgstAmount,
-    sgst_amount: calc.sgstAmount,
-    igst_amount: calc.igstAmount,
-    gross_amount: calc.gross,
-    total_amount: calc.total,
-    sort_order: index,
-  }))
-
-  const { error: itemsError } = await supabase.from("invoice_items").insert(itemRows)
-  if (itemsError) return { error: itemsError.message }
-
-  await Promise.all(
-    computed
-      .filter(({ item }) => item.product_id)
-      .map(async ({ item }) => {
-        const { data: product } = await supabase
-          .from("products")
-          .select("stock_qty")
-          .eq("id", item.product_id!)
-          .single()
-        if (product) {
-          await supabase
-            .from("products")
-            .update({ stock_qty: Math.max(0, product.stock_qty - item.qty) })
-            .eq("id", item.product_id!)
-        }
-      })
-  )
+  if (error) return { error: error.message }
 
   revalidatePath("/invoices")
   revalidatePath("/stock")
-  redirect(`/invoices/${invoice.id}`)
+  redirect(`/invoices/${invoiceId}`)
 }
 
 export async function deleteInvoice(id: string) {
   const supabase = await createClient()
 
-  const { data: items } = await supabase
-    .from("invoice_items")
-    .select("product_id, qty")
-    .eq("invoice_id", id)
-
-  const { error } = await supabase.from("invoices").delete().eq("id", id)
+  const { error } = await supabase.rpc("delete_invoice", { p_invoice_id: id })
   if (error) return { error: error.message }
-
-  await Promise.all(
-    (items ?? [])
-      .filter((i) => i.product_id)
-      .map(async (i) => {
-        const { data: product } = await supabase
-          .from("products")
-          .select("stock_qty")
-          .eq("id", i.product_id!)
-          .single()
-        if (product) {
-          await supabase
-            .from("products")
-            .update({ stock_qty: product.stock_qty + i.qty })
-            .eq("id", i.product_id!)
-        }
-      })
-  )
 
   revalidatePath("/invoices")
   revalidatePath("/stock")

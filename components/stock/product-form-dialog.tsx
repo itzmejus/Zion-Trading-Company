@@ -65,6 +65,20 @@ function NumberField({
   )
 }
 
+function toFormValues(product?: Product): ProductValues {
+  return {
+    name: product?.name ?? "",
+    hsn_code: product?.hsn_code ?? "",
+    unit: product?.unit ?? "Nos",
+    supplier_name: product?.supplier_name ?? "",
+    landing_cost: product?.landing_cost ?? 0,
+    selling_cost: product?.selling_cost ?? 0,
+    sgst_percent: product?.sgst_percent ?? 9,
+    cgst_percent: product?.cgst_percent ?? 9,
+    stock_qty: product?.stock_qty ?? 0,
+  }
+}
+
 export function ProductFormDialog({ product }: { product?: Product }) {
   const [open, setOpen] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
@@ -72,23 +86,21 @@ export function ProductFormDialog({ product }: { product?: Product }) {
 
   const form = useForm<ProductValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: {
-      name: product?.name ?? "",
-      hsn_code: product?.hsn_code ?? "",
-      unit: product?.unit ?? "Nos",
-      supplier_name: product?.supplier_name ?? "",
-      landing_cost: product?.landing_cost ?? 0,
-      selling_cost: product?.selling_cost ?? 0,
-      sgst_percent: product?.sgst_percent ?? 9,
-      cgst_percent: product?.cgst_percent ?? 9,
-      stock_qty: product?.stock_qty ?? 0,
-    },
+    defaultValues: toFormValues(product),
   })
+
+  const stockEdited = form.formState.dirtyFields.stock_qty
+
+  function handleOpenChange(nextOpen: boolean) {
+    // Start each edit from the latest saved values, not those from page load.
+    if (nextOpen && isEdit) form.reset(toFormValues(product))
+    setOpen(nextOpen)
+  }
 
   async function onSubmit(values: ProductValues) {
     setIsSaving(true)
     const result = isEdit
-      ? await updateProduct(product.id, values)
+      ? await updateProduct(product.id, values, !!stockEdited)
       : await createProduct(values)
     setIsSaving(false)
 
@@ -103,7 +115,7 @@ export function ProductFormDialog({ product }: { product?: Product }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
           isEdit ? (

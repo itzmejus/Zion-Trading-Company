@@ -16,12 +16,19 @@ export async function createProduct(values: ProductValues) {
   return { error: null }
 }
 
-export async function updateProduct(id: string, values: ProductValues) {
+/**
+ * `stockEdited` is false when the user left the quantity alone. It is then not
+ * saved, so bills made while the form was open are not undone.
+ */
+export async function updateProduct(id: string, values: ProductValues, stockEdited: boolean) {
   const parsed = productSchema.safeParse(values)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data" }
 
+  const { stock_qty, ...details } = parsed.data
+  const changes = stockEdited ? { ...details, stock_qty } : details
+
   const supabase = await createClient()
-  const { error } = await supabase.from("products").update(parsed.data).eq("id", id)
+  const { error } = await supabase.from("products").update(changes).eq("id", id)
   if (error) return { error: error.message }
 
   revalidatePath("/stock")

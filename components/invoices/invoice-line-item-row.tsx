@@ -1,6 +1,6 @@
 "use client"
 
-import { X } from "lucide-react"
+import { PackageCheck, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,6 +15,10 @@ export function InvoiceLineItemRow({
   line,
   calc,
   products,
+  linkedProduct,
+  usedProductIds,
+  onPickProduct,
+  onNameBlur,
   sameState,
   onChange,
   onRemove,
@@ -23,21 +27,16 @@ export function InvoiceLineItemRow({
   line: InvoiceLineState
   calc: LineItemComputed
   products: Product[]
+  linkedProduct: Product | undefined
+  usedProductIds: string[]
+  onPickProduct: (product: Product) => void
+  onNameBlur: () => void
   sameState: boolean
   onChange: (patch: Partial<InvoiceLineState>) => void
   onRemove: () => void
   canRemove: boolean
 }) {
-  function handlePickProduct(product: Product) {
-    onChange({
-      product_id: product.id,
-      item_name: product.name,
-      hsn_code: product.hsn_code,
-      rate: product.selling_cost,
-      sgst_percent: product.sgst_percent,
-      cgst_percent: product.cgst_percent,
-    })
-  }
+  const exceedsStock = !!linkedProduct && line.qty > linkedProduct.stock_qty
 
   return (
     <div className="space-y-3 rounded-md border p-3">
@@ -46,12 +45,18 @@ export function InvoiceLineItemRow({
           <Label className="text-sm font-medium text-muted-foreground">Item</Label>
           <Input
             value={line.item_name}
-            onChange={(e) => onChange({ item_name: e.target.value, product_id: null })}
+            onChange={(e) => onChange({ item_name: e.target.value })}
+            onBlur={onNameBlur}
             placeholder="Item name"
           />
         </div>
         <div className="flex items-center gap-2">
-          <ProductPickerButton products={products} onSelect={handlePickProduct} />
+          <ProductPickerButton
+            products={products}
+            onSelect={onPickProduct}
+            unavailableIds={usedProductIds}
+            requireStock
+          />
           <Button
             type="button"
             variant="ghost"
@@ -66,6 +71,30 @@ export function InvoiceLineItemRow({
         </div>
       </div>
 
+      {linkedProduct ? (
+        <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <PackageCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-700" />
+          <span>
+            From stock: {linkedProduct.name} · {linkedProduct.stock_qty} {linkedProduct.unit} available
+          </span>
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className="px-2 text-muted-foreground underline pointer-coarse:h-11"
+            onClick={() => onChange({ product_id: null, item_name: "" })}
+          >
+            Change
+          </Button>
+        </div>
+      ) : (
+        line.item_name.trim() && (
+          <p className="text-sm text-amber-700">
+            Not linked to stock, so stock will not change. Use &ldquo;From stock&rdquo; to link it.
+          </p>
+        )
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">HSN</Label>
@@ -78,9 +107,16 @@ export function InvoiceLineItemRow({
             min="0"
             step="0.01"
             value={line.qty}
+            max={linkedProduct?.stock_qty}
+            aria-invalid={exceedsStock}
             onFocus={selectOnFocus}
             onChange={(e) => onChange({ qty: e.target.valueAsNumber || 0 })}
           />
+          {exceedsStock && (
+            <p role="alert" className="text-sm text-destructive">
+              Only {linkedProduct.stock_qty} in stock
+            </p>
+          )}
         </div>
         <div className="space-y-1.5">
           <Label className="text-sm font-medium text-muted-foreground">Rate</Label>

@@ -8,6 +8,19 @@ export interface Database {
         Args: { counter_key: string }
         Returns: number
       }
+      create_invoice: {
+        Args: {
+          p_invoice: Record<string, unknown>
+          p_items: Record<string, unknown>[]
+          p_prefix: string
+          p_financial_year: string
+        }
+        Returns: string
+      }
+      delete_invoice: {
+        Args: { p_invoice_id: string }
+        Returns: undefined
+      }
     }
     Tables: {
       company_profile: {
