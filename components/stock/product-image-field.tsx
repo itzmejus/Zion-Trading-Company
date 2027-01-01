@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react"
+import { useEffect, useState, type ChangeEvent } from "react"
 import { Camera, ImagePlus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { FilePickerButton } from "@/components/shared/file-picker-button"
 import { Spinner } from "@/components/ui/spinner"
 import { ProductImage } from "@/components/stock/product-image"
 import { resizeImage } from "@/lib/resize-image"
@@ -21,8 +22,6 @@ export function ProductImageField({
   change: ImageChange
   onChange: (change: ImageChange) => void
 }) {
-  const cameraRef = useRef<HTMLInputElement>(null)
-  const libraryRef = useRef<HTMLInputElement>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isReading, setIsReading] = useState(false)
 
@@ -57,25 +56,26 @@ export function ProductImageField({
       <div className="space-y-2">
         <p className="text-sm font-medium">Photo (optional)</p>
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
+          <FilePickerButton
+            aria-label="Take product photo"
+            accept="image/*"
+            capture="environment"
             className="hidden pointer-coarse:inline-flex"
             disabled={isReading}
-            onClick={() => cameraRef.current?.click()}
+            onChange={handleFile}
           >
             <Camera className="size-4" />
             Take photo
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
+          </FilePickerButton>
+          <FilePickerButton
+            aria-label="Choose product photo"
+            accept="image/*"
             disabled={isReading}
-            onClick={() => libraryRef.current?.click()}
+            onChange={handleFile}
           >
             {isReading ? <Spinner /> : <ImagePlus className="size-4" />}
             {url ? "Replace photo" : "Choose photo"}
-          </Button>
+          </FilePickerButton>
           {url && (
             <Button
               type="button"
@@ -89,23 +89,6 @@ export function ProductImageField({
           )}
         </div>
       </div>
-      <input
-        ref={cameraRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={handleFile}
-        className="hidden"
-        aria-label="Take product photo"
-      />
-      <input
-        ref={libraryRef}
-        type="file"
-        accept="image/*"
-        onChange={handleFile}
-        className="hidden"
-        aria-label="Choose product photo"
-      />
     </div>
   )
 }

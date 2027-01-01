@@ -1,9 +1,10 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { toast } from "sonner"
 
+import { FilePickerButton } from "@/components/shared/file-picker-button"
 import { Spinner } from "@/components/ui/spinner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -23,10 +24,10 @@ export function SealSignatureForm({ profile }: { profile: CompanyProfile }) {
   const [signatureUrl, setSignatureUrl] = useState(profile.signature_url)
   const [isUploading, setIsUploading] = useState(false)
   const [signatureOpen, setSignatureOpen] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   async function handleSealChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const input = e.target
+    const file = input.files?.[0]
     if (!file) return
 
     const formData = new FormData()
@@ -35,6 +36,7 @@ export function SealSignatureForm({ profile }: { profile: CompanyProfile }) {
     setIsUploading(true)
     const result = await uploadSeal(formData)
     setIsUploading(false)
+    input.value = "" // lets the same file be picked again
 
     if (result.error) {
       toast.error(result.error)
@@ -42,7 +44,6 @@ export function SealSignatureForm({ profile }: { profile: CompanyProfile }) {
     }
     toast.success("Seal image saved")
     if (result.url) setSealUrl(result.url)
-    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   return (
@@ -65,23 +66,15 @@ export function SealSignatureForm({ profile }: { profile: CompanyProfile }) {
             </span>
           )}
         </div>
-        <input
-          ref={fileInputRef}
-          type="file"
+        <FilePickerButton
+          aria-label="Upload company seal"
           accept="image/*"
-          onChange={handleSealChange}
-          className="hidden"
-          id="seal-upload"
-        />
-        <Button
-          type="button"
-          variant="outline"
           disabled={isUploading}
-          onClick={() => fileInputRef.current?.click()}
+          onChange={handleSealChange}
         >
           {isUploading && <Spinner />}
           {isUploading ? "Uploading..." : sealUrl ? "Replace seal image" : "Upload seal image"}
-        </Button>
+        </FilePickerButton>
       </div>
 
       <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
