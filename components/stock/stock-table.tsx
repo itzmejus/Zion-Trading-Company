@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { ProductCard } from "@/components/stock/product-card"
 import { ProductFormDialog } from "@/components/stock/product-form-dialog"
 import { DeleteConfirmButton } from "@/components/shared/delete-confirm-button"
 import { deleteProduct } from "@/lib/actions/products"
@@ -49,51 +50,9 @@ export function StockTable({ products }: { products: Product[] }) {
       )}
 
       {/* Phone and tablet: cards (two columns on tablets) */}
-      <div className="grid gap-3 md:grid-cols-2 xl:hidden">
+      <div className="grid gap-4 md:grid-cols-2 xl:hidden">
         {filtered.map((product) => (
-          <div key={product.id} className="space-y-2 rounded-md border p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="break-words font-semibold">{product.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  HSN {product.hsn_code || "—"} · {product.unit}
-                </p>
-              </div>
-              <div className="flex shrink-0 gap-1">
-                <ProductFormDialog product={product} />
-                <DeleteConfirmButton
-                  itemLabel="Product"
-                  onConfirm={() => deleteProduct(product.id)}
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 border-t pt-2 text-sm">
-              <div>
-                <span className="text-muted-foreground">Landing: </span>
-                {formatCurrency(product.landing_cost)}
-              </div>
-              <div>
-                <span className="text-muted-foreground">Selling: </span>
-                {formatCurrency(product.selling_cost)}
-              </div>
-              <div>
-                <span className="text-muted-foreground">SGST: </span>
-                {product.sgst_percent}%
-              </div>
-              <div>
-                <span className="text-muted-foreground">CGST: </span>
-                {product.cgst_percent}%
-              </div>
-              <div>
-                <span className="text-muted-foreground">Stock: </span>
-                {product.stock_qty}
-              </div>
-              <div>
-                <span className="text-muted-foreground">Supplier: </span>
-                {product.supplier_name || "—"}
-              </div>
-            </div>
-          </div>
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
 

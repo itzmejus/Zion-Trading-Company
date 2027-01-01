@@ -1,8 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
+import { LOW_STOCK_THRESHOLD } from "@/lib/stock"
 import type { Product } from "@/lib/types/database"
 import type { InvoiceListItem } from "@/lib/data/invoices"
-
-const LOW_STOCK_THRESHOLD = 5
 
 export interface DashboardStats {
   customerCount: number
