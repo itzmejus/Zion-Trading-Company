@@ -1,9 +1,28 @@
 export type BillType = "cash" | "credit"
 
+// Types, not interfaces: Supabase's generics need an index signature.
+export type BrochureProduct = {
+  id: string
+  name: string
+  unit: string
+  price: number
+  image_url: string | null
+}
+
+export type Brochure = {
+  company_name: string
+  phone: string
+  products: BrochureProduct[]
+}
+
 export interface Database {
   public: {
     Views: Record<string, never>
     Functions: {
+      get_brochure: {
+        Args: Record<string, never>
+        Returns: Brochure | null
+      }
       next_document_number: {
         Args: { counter_key: string }
         Returns: number
@@ -44,6 +63,7 @@ export interface Database {
           branch: string
           invoice_prefix: string
           quote_prefix: string
+          brochure_enabled: boolean
           updated_at: string
         }
         Insert: Partial<Database["public"]["Tables"]["company_profile"]["Row"]>
@@ -84,6 +104,7 @@ export interface Database {
           cgst_percent: number
           stock_qty: number
           image_url: string | null
+          in_brochure: boolean
           created_at: string
           updated_at: string
         }

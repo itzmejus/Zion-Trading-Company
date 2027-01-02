@@ -7,10 +7,12 @@ export function ProductImage({
   url,
   name,
   className,
+  size = 128,
 }: {
   url: string | null | undefined
   name: string
   className?: string
+  size?: number
 }) {
   return (
     <div
@@ -23,13 +25,13 @@ export function ProductImage({
         <Image
           src={url}
           alt={name}
-          width={128}
-          height={128}
+          width={size}
+          height={size}
           className="size-full object-cover"
           unoptimized
         />
       ) : (
-        <Package aria-hidden="true" className="size-1/3 text-muted-foreground" />
+        <Package aria-hidden="true" className="size-1/3 max-h-10 max-w-10 text-muted-foreground" />
       )}
     </div>
   )

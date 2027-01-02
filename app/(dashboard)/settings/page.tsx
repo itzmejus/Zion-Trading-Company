@@ -1,14 +1,16 @@
-import { Building2, Landmark, PenTool, Settings as SettingsIcon } from "lucide-react"
+import { BookOpen, Building2, Landmark, PenTool, Settings as SettingsIcon } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CompanyDetailsForm } from "@/components/settings/company-details-form"
 import { BankDetailsForm } from "@/components/settings/bank-details-form"
 import { SealSignatureForm } from "@/components/settings/seal-signature-form"
+import { BrochureSettings } from "@/components/settings/brochure-settings"
+import { getProducts } from "@/lib/data/products"
 import { getCompanyProfile } from "@/lib/data/company-profile"
 
 export default async function SettingsPage() {
-  const profile = await getCompanyProfile()
+  const [profile, products] = await Promise.all([getCompanyProfile(), getProducts()])
 
   return (
     <div className="space-y-6">
@@ -42,6 +44,10 @@ export default async function SettingsPage() {
                 <span className="hidden sm:inline">Seal &amp; Signature</span>
                 <span className="sm:hidden">Seal</span>
               </TabsTrigger>
+              <TabsTrigger value="brochure" className="gap-1.5 py-2.5 sm:text-base">
+                <BookOpen className="hidden size-4 sm:block" />
+                Brochure
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="company" className="pt-6">
               <div className="mb-5 space-y-1">
@@ -69,6 +75,26 @@ export default async function SettingsPage() {
                 </p>
               </div>
               <SealSignatureForm profile={profile} />
+            </TabsContent>
+            <TabsContent value="brochure" className="pt-6">
+              <div className="mb-5 space-y-1">
+                <h2 className="text-lg font-semibold">Product brochure</h2>
+                <p className="text-sm text-muted-foreground">
+                  A public page with your product photos, names and prices. Landing cost, supplier
+                  and stock are never shown.
+                </p>
+              </div>
+              <BrochureSettings
+                enabled={profile.brochure_enabled ?? false}
+                companyName={profile.company_name}
+                products={products.map(({ id, name, selling_cost, image_url, in_brochure }) => ({
+                  id,
+                  name,
+                  selling_cost,
+                  image_url,
+                  in_brochure: in_brochure ?? true,
+                }))}
+              />
             </TabsContent>
           </Tabs>
         </CardContent>
